@@ -3,13 +3,15 @@
 const { Router } = require("express");
 const { requireAuth, optionalAuth } = require("../middleware/auth");
 const { validate } = require("../middleware/validate");
-const { authLimiter } = require("../middleware/rateLimiters");
+const { authLimiter, aiLimiter } = require("../middleware/rateLimiters");
 const db = require("../config/database");
+
 const authV = require("../validators/authValidators");
 const destV = require("../validators/destinationValidators");
 const tripV = require("../validators/tripValidators");
 const itinV = require("../validators/itineraryValidators");
 const expV = require("../validators/expenseValidators");
+const aiV = require("../validators/aiValidators");
 
 const auth = require("../controllers/authController");
 const users = require("../controllers/userController");
@@ -17,6 +19,7 @@ const destinations = require("../controllers/destinationController");
 const trips = require("../controllers/tripController");
 const itineraries = require("../controllers/itineraryController");
 const expenses = require("../controllers/expenseController");
+const { ai } = require("../controllers/miscControllers");
 
 const router = Router();
 
@@ -256,6 +259,17 @@ router.delete(
   requireAuth,
   validate({ params: expV.expenseIdParam }),
   expenses.remove,
+);
+
+// AI trip planning route
+router.get("/ai/status", requireAuth, ai.status);
+
+router.post(
+  "/ai/itinerary",
+  requireAuth,
+  aiLimiter,
+  validate({ body: aiV.generateItinerary }),
+  ai.generate,
 );
 
 module.exports = router;

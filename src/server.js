@@ -3,6 +3,7 @@
 const config = require("./config/env");
 const db = require("./config/database");
 const { createApp } = require("./app");
+const aiPlannerService = require("./services/aiPlannerService");
 
 const app = createApp();
 
@@ -20,6 +21,12 @@ const server = app.listen(config.port, "0.0.0.0", async () => {
       `MySQL is not reachable: ${err.message}. Check DB_* settings in .env`,
     );
   }
+  const ai = aiPlannerService.status();
+  console.log(
+    ai.configured
+      ? `AI planner enabled (${ai.provider}: ${ai.model})`
+      : "AI planner disabled: set GEMINI_API_KEY in .env (template fallback remains available)",
+  );
 });
 
 function shutdown(signal) {

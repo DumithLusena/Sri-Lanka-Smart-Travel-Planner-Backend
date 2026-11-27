@@ -25,4 +25,16 @@ const authLimiter = rateLimit({
   handler: limitHandler('TOO_MANY_REQUESTS', 'Too many attempts. Please try again in a few minutes.'),
 });
 
-module.exports = { apiLimiter, authLimiter };
+const aiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: config.ai.rateLimitPer15Min,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator: (req) => `user:${req.user ? req.user.id : 'anon'}`,
+  handler: limitHandler(
+    'AI_RATE_LIMITED',
+    'You have generated many itineraries recently. Please wait a few minutes and try again.',
+  ),
+});
+
+module.exports = { apiLimiter, authLimiter, aiLimiter };
