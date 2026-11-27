@@ -7,10 +7,12 @@ const { authLimiter } = require("../middleware/rateLimiters");
 const db = require("../config/database");
 const authV = require("../validators/authValidators");
 const destV = require("../validators/destinationValidators");
+const tripV = require("../validators/tripValidators");
 
 const auth = require("../controllers/authController");
 const users = require("../controllers/userController");
 const destinations = require("../controllers/destinationController");
+const trips = require("../controllers/tripController");
 
 const router = Router();
 
@@ -76,6 +78,50 @@ router.get(
   optionalAuth,
   validate({ params: destV.idOrSlugParam }),
   destinations.get,
+);
+
+// Trip routes
+router.get(
+  "/trips",
+  requireAuth,
+  validate({ query: tripV.listQuery }),
+  trips.list,
+);
+router.post(
+  "/trips",
+  requireAuth,
+  validate({ body: tripV.createTrip }),
+  trips.create,
+);
+router.get(
+  "/trips/:tripId",
+  requireAuth,
+  validate({ params: tripV.tripIdParam }),
+  trips.get,
+);
+router.put(
+  "/trips/:tripId",
+  requireAuth,
+  validate({ params: tripV.tripIdParam, body: tripV.updateTrip }),
+  trips.update,
+);
+router.patch(
+  "/trips/:tripId",
+  requireAuth,
+  validate({ params: tripV.tripIdParam, body: tripV.updateTrip }),
+  trips.update,
+);
+router.patch(
+  "/trips/:tripId/budget",
+  requireAuth,
+  validate({ params: tripV.tripIdParam, body: tripV.updateBudget }),
+  trips.updateBudget,
+);
+router.delete(
+  "/trips/:tripId",
+  requireAuth,
+  validate({ params: tripV.tripIdParam }),
+  trips.remove,
 );
 
 module.exports = router;

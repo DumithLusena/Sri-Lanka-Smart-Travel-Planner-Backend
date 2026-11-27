@@ -1,6 +1,7 @@
 'use strict';
 
 const { z } = require('zod');
+const { daysBetweenInclusive } = require('../utils/dates');
 
 const uuid = z.uuid({ message: 'Must be a valid UUID' });
 const isoDate = z.iso.date({ message: 'Must be a date in YYYY-MM-DD format' });
@@ -38,6 +39,19 @@ const optionalText = (max) =>
 
 const idParam = z.object({ id: uuid });
 
+function refineDateRange(schema, maxDays, startKey = 'startDate', endKey = 'endDate') {
+  return schema.superRefine((val, ctx) => {
+    const start = val[startKey];
+    const end = val[endKey];
+    if (!start || !end) return;
+    if (end < start) {
+      ctx.addIssue({ code: 'custom', path: [endKey], message: 'End date must be on or after the start date' });
+    } else if (daysBetweenInclusive(start, end) > maxDays) {
+      ctx.addIssue({ code: 'custom', path: [endKey], message: `Trips can be at most ${maxDays} days long` });
+    }
+  });
+}
+
 module.exports = {
   z,
   uuid,
@@ -49,4 +63,5 @@ module.exports = {
   trimmed,
   optionalText,
   idParam,
+  refineDateRange,
 };
