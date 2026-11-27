@@ -8,11 +8,13 @@ const db = require("../config/database");
 const authV = require("../validators/authValidators");
 const destV = require("../validators/destinationValidators");
 const tripV = require("../validators/tripValidators");
+const itinV = require("../validators/itineraryValidators");
 
 const auth = require("../controllers/authController");
 const users = require("../controllers/userController");
 const destinations = require("../controllers/destinationController");
 const trips = require("../controllers/tripController");
+const itineraries = require("../controllers/itineraryController");
 
 const router = Router();
 
@@ -72,7 +74,9 @@ router.get(
   destinations.list,
 );
 router.get("/destinations/featured", optionalAuth, destinations.featured);
+
 router.get("/destinations/popular", optionalAuth, destinations.popular);
+
 router.get(
   "/destinations/:idOrSlug",
   optionalAuth,
@@ -87,41 +91,119 @@ router.get(
   validate({ query: tripV.listQuery }),
   trips.list,
 );
+
 router.post(
   "/trips",
   requireAuth,
   validate({ body: tripV.createTrip }),
   trips.create,
 );
+
 router.get(
   "/trips/:tripId",
   requireAuth,
   validate({ params: tripV.tripIdParam }),
   trips.get,
 );
+
 router.put(
   "/trips/:tripId",
   requireAuth,
   validate({ params: tripV.tripIdParam, body: tripV.updateTrip }),
   trips.update,
 );
+
 router.patch(
   "/trips/:tripId",
   requireAuth,
   validate({ params: tripV.tripIdParam, body: tripV.updateTrip }),
   trips.update,
 );
+
 router.patch(
   "/trips/:tripId/budget",
   requireAuth,
   validate({ params: tripV.tripIdParam, body: tripV.updateBudget }),
   trips.updateBudget,
 );
+
 router.delete(
   "/trips/:tripId",
   requireAuth,
   validate({ params: tripV.tripIdParam }),
   trips.remove,
+);
+
+// Itinerary routes
+router.get(
+  "/trips/:tripId/itinerary",
+  requireAuth,
+  validate({ params: tripV.tripIdParam }),
+  itineraries.getForTrip,
+);
+
+router.post(
+  "/trips/:tripId/itinerary",
+  requireAuth,
+  validate({ params: tripV.tripIdParam, body: itinV.saveItinerary }),
+  itineraries.saveToTrip,
+);
+
+router.get(
+  "/itineraries/:itineraryId",
+  requireAuth,
+  validate({ params: itinV.itineraryIdParam }),
+  itineraries.get,
+);
+
+router.patch(
+  "/itineraries/:itineraryId",
+  requireAuth,
+  validate({ params: itinV.itineraryIdParam, body: itinV.updateItinerary }),
+  itineraries.update,
+);
+
+router.delete(
+  "/itineraries/:itineraryId",
+  requireAuth,
+  validate({ params: itinV.itineraryIdParam }),
+  itineraries.remove,
+);
+
+// Itinerary activities
+router.post(
+  "/itineraries/:itineraryId/activities",
+  requireAuth,
+  validate({ params: itinV.itineraryIdParam, body: itinV.createActivity }),
+  itineraries.addActivity,
+);
+
+router.patch(
+  "/itineraries/:itineraryId/activities/reorder",
+  requireAuth,
+  validate({ params: itinV.itineraryIdParam, body: itinV.reorderActivities }),
+  itineraries.reorder,
+);
+
+router.put(
+  "/activities/:activityId",
+  requireAuth,
+  validate({ params: itinV.activityIdParam, body: itinV.updateActivity }),
+  itineraries.updateActivity,
+);
+
+router.patch(
+  "/activities/:activityId",
+  requireAuth,
+  validate({ params: itinV.activityIdParam, body: itinV.updateActivity }),
+  itineraries.updateActivity,
+);
+
+router.delete(
+  "/activities/:activityId",
+  requireAuth,
+  validate({ params: itinV.activityIdParam }),
+  itineraries.removeActivity,
 );
 
 module.exports = router;
