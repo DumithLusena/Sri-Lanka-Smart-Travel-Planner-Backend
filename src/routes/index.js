@@ -1,13 +1,16 @@
 'use strict';
 
 const { Router } = require("express");
-const { requireAuth } = require("../middleware/auth");
+const { requireAuth, optionalAuth } = require("../middleware/auth");
 const { validate } = require("../middleware/validate");
-const { authLimiter} = require("../middleware/rateLimiters");
+const { authLimiter } = require("../middleware/rateLimiters");
 const db = require("../config/database");
 const authV = require("../validators/authValidators");
+const destV = require("../validators/destinationValidators");
+
 const auth = require("../controllers/authController");
 const users = require("../controllers/userController");
+const destinations = require("../controllers/destinationController");
 
 const router = Router();
 
@@ -56,6 +59,23 @@ router.put(
   requireAuth,
   validate({ body: authV.changePassword }),
   users.changePassword,
+);
+
+// Destination & Category routes
+router.get("/categories", destinations.categories);
+router.get(
+  "/destinations",
+  optionalAuth,
+  validate({ query: destV.listQuery }),
+  destinations.list,
+);
+router.get("/destinations/featured", optionalAuth, destinations.featured);
+router.get("/destinations/popular", optionalAuth, destinations.popular);
+router.get(
+  "/destinations/:idOrSlug",
+  optionalAuth,
+  validate({ params: destV.idOrSlugParam }),
+  destinations.get,
 );
 
 module.exports = router;
