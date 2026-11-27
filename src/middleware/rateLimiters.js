@@ -17,4 +17,12 @@ const apiLimiter = rateLimit({
   handler: limitHandler('TOO_MANY_REQUESTS', 'Too many requests. Please slow down.'),
 });
 
-module.exports = { apiLimiter };
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: config.isTest ? 1000 : 20,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  handler: limitHandler('TOO_MANY_REQUESTS', 'Too many attempts. Please try again in a few minutes.'),
+});
+
+module.exports = { apiLimiter, authLimiter };
