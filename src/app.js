@@ -7,6 +7,7 @@ const morgan = require('morgan');
 const config = require('./config/env');
 const routes = require('./routes');
 const { apiLimiter } = require('./middleware/rateLimiters');
+const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 function createApp() {
   const app = express();
@@ -19,6 +20,8 @@ function createApp() {
   if (!config.isTest) app.use(morgan(config.isProduction ? 'combined' : 'dev'));
 
   app.use('/api', apiLimiter, routes);
+  app.use(notFound);
+  app.use(errorHandler);
 
   return app;
 }
