@@ -9,12 +9,14 @@ const authV = require("../validators/authValidators");
 const destV = require("../validators/destinationValidators");
 const tripV = require("../validators/tripValidators");
 const itinV = require("../validators/itineraryValidators");
+const expV = require("../validators/expenseValidators");
 
 const auth = require("../controllers/authController");
 const users = require("../controllers/userController");
 const destinations = require("../controllers/destinationController");
 const trips = require("../controllers/tripController");
 const itineraries = require("../controllers/itineraryController");
+const expenses = require("../controllers/expenseController");
 
 const router = Router();
 
@@ -204,6 +206,56 @@ router.delete(
   requireAuth,
   validate({ params: itinV.activityIdParam }),
   itineraries.removeActivity,
+);
+
+// Expense routes
+router.get(
+  "/trips/:tripId/expenses",
+  requireAuth,
+  validate({ params: tripV.tripIdParam }),
+  expenses.list,
+);
+
+router.get(
+  "/trips/:tripId/expenses/summary",
+  requireAuth,
+  validate({ params: tripV.tripIdParam }),
+  expenses.summary,
+);
+
+router.post(
+  "/trips/:tripId/expenses",
+  requireAuth,
+  validate({ params: tripV.tripIdParam, body: expV.createExpense }),
+  expenses.create,
+);
+
+router.get(
+  "/expenses/:expenseId",
+  requireAuth,
+  validate({ params: expV.expenseIdParam }),
+  expenses.get,
+);
+
+router.put(
+  "/expenses/:expenseId",
+  requireAuth,
+  validate({ params: expV.expenseIdParam, body: expV.updateExpense }),
+  expenses.update,
+);
+
+router.patch(
+  "/expenses/:expenseId",
+  requireAuth,
+  validate({ params: expV.expenseIdParam, body: expV.updateExpense }),
+  expenses.update,
+);
+
+router.delete(
+  "/expenses/:expenseId",
+  requireAuth,
+  validate({ params: expV.expenseIdParam }),
+  expenses.remove,
 );
 
 module.exports = router;
