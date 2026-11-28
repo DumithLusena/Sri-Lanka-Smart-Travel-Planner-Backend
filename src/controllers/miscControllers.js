@@ -8,4 +8,18 @@ const ai = {
   generate: async (req, res) => ok(res, await aiPlannerService.generate(req.valid.body)),
 };
 
-module.exports = { ai };
+const saved = {
+  list: async (req, res) => ok(res, await savedService.list(req.user.id)),
+  save: async (req, res) => {
+    const result = await savedService.save(req.user.id, req.valid.params.destinationId);
+    return result.created ? created(res, result) : ok(res, result);
+  },
+  unsave: async (req, res) => ok(res, await savedService.unsave(req.user.id, req.valid.params.destinationId)),
+};
+
+const sync = {
+  push: async (req, res) => ok(res, await syncService.push(req.user.id, req.valid.body.operations)),
+  pull: async (req, res) => ok(res, await syncService.pull(req.user.id, req.valid.query.since)),
+};
+
+module.exports = { ai, saved, sync };
