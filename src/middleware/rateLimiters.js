@@ -37,4 +37,13 @@ const aiLimiter = rateLimit({
   ),
 });
 
-module.exports = { apiLimiter, authLimiter, aiLimiter };
+const uploadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: config.isTest ? 1000 : 20,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  keyGenerator: (req) => `user:${req.user ? req.user.id : 'anon'}`,
+  handler: limitHandler('TOO_MANY_UPLOADS', 'Too many uploads. Please try again in a few minutes.'),
+});
+
+module.exports = { apiLimiter, authLimiter, aiLimiter, uploadLimiter };

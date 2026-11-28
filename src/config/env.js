@@ -30,6 +30,12 @@ const schema = z.object({
   GEMINI_API_BASE: z.string().url().default('https://generativelanguage.googleapis.com/v1beta'),
   AI_TIMEOUT_MS: z.coerce.number().int().positive().default(30000),
   AI_RATE_LIMIT_PER_15_MIN: z.coerce.number().int().positive().default(10),
+
+  CLOUDINARY_CLOUD_NAME: z.string().optional().default(''),
+  CLOUDINARY_API_KEY: z.string().optional().default(''),
+  CLOUDINARY_API_SECRET: z.string().optional().default(''),
+  CLOUDINARY_AVATAR_FOLDER: z.string().default('sl-travel/avatars'),
+  AVATAR_MAX_MB: z.coerce.number().positive().max(20).default(5),
 });
 
 const parsed = schema.safeParse(process.env);
@@ -70,5 +76,15 @@ module.exports = Object.freeze({
     apiBase: env.GEMINI_API_BASE,
     timeoutMs: env.AI_TIMEOUT_MS,
     rateLimitPer15Min: env.AI_RATE_LIMIT_PER_15_MIN,
+  },
+  cloudinary: {
+      cloudName: env.CLOUDINARY_CLOUD_NAME.trim(),
+      apiKey: env.CLOUDINARY_API_KEY.trim(),
+      apiSecret: env.CLOUDINARY_API_SECRET.trim(),
+      avatarFolder: env.CLOUDINARY_AVATAR_FOLDER.trim().replace(/^\/+|\/+$/g, ''),
+      maxAvatarBytes: Math.round(env.AVATAR_MAX_MB * 1024 * 1024),
+      isConfigured: Boolean(
+        env.CLOUDINARY_CLOUD_NAME.trim() && env.CLOUDINARY_API_KEY.trim() && env.CLOUDINARY_API_SECRET.trim(),
+      ),
   },
 });
