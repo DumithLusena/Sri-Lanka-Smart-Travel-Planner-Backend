@@ -17,7 +17,7 @@ const upload = multer({
   },
 });
 
-function avatarUpload(req, res, next) {
+function handleAvatarUpload(req, res, next, required) {
   upload.single('avatar')(req, res, (err) => {
     if (err) {
       if (err instanceof multer.MulterError) {
@@ -28,9 +28,10 @@ function avatarUpload(req, res, next) {
       }
       return next(err);
     }
-    if (!req.file) {
+    if (required && !req.file) {
       return next(ApiError.validation([{ field: 'avatar', message: 'An image file is required (form field "avatar")' }]));
     }
+    if (!req.file) return next();
     if (!detectImageType(req.file.buffer)) {
       return next(new ApiError(415, 'UNSUPPORTED_MEDIA_TYPE', 'Only JPEG, PNG or WebP images are allowed'));
     }
@@ -38,4 +39,17 @@ function avatarUpload(req, res, next) {
   });
 }
 
-module.exports = { avatarUpload };
+function avatarUpload(req, res, next) {
+  return handleAvatarUpload(req, res, next, true);
+}
+
+function optionalAvatarUpload(req, res, next) {
+  return handleAvatarUpload(
+    req,
+    res,
+    next,
+    Boolean(req.is('multipart/form-data')),
+  );
+}
+
+module.exports = { avatarUpload, optionalAvatarUpload };

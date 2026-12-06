@@ -12,6 +12,7 @@ const users = require("../controllers/userController");
 const router = Router();
 
 router.get("/users/me", requireAuth, users.getProfile);
+router.delete("/users/me", requireAuth, users.deleteAccount);
 
 router.put(
   "/users/me",

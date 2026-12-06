@@ -1,6 +1,6 @@
 "use strict";
 
-const { query } = require("../config/database");
+const { query, withTransaction } = require("../config/database");
 const { toIso } = require("../utils/dates");
 
 const PUBLIC_COLUMNS = `id, full_name, email, phone, country, bio, avatar_url,
@@ -92,6 +92,14 @@ async function updatePassword(id, passwordHash) {
   ]);
 }
 
+async function remove(id) {
+  await query("DELETE FROM users WHERE id = ?", [id]);
+}
+
+async function removeAccount(id) {
+  await query("DELETE FROM users WHERE id = ?", [id]);
+}
+
 module.exports = {
   findById,
   findCredentialsByEmail,
@@ -100,4 +108,6 @@ module.exports = {
   create,
   update,
   updatePassword,
+  delete: remove,
+  deleteAccount: removeAccount,
 };
