@@ -12,6 +12,9 @@ const pool = mysql.createPool({
   decimalNumbers: true,
   charset: 'utf8mb4',
   multipleStatements: false,
+  ssl: process.env.DB_SSL === 'true'
+    ? { minVersion: 'TLSv1.2', rejectUnauthorized: true }
+    : undefined,
 });
 
 pool.on('connection', (conn) => {
