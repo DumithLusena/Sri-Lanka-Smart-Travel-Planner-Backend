@@ -3,7 +3,7 @@
 jest.mock('../../src/repositories/userRepository');
 
 const request = require('supertest');
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const config = require('../../src/config/env');
 const db = require('../../src/config/database');

@@ -4,7 +4,7 @@ jest.mock('../../src/config/database', () => require('../helpers/mocks').mockDat
 jest.mock('../../src/repositories/userRepository', () => require('../helpers/mocks').mockRepository('userRepository'));
 jest.mock('../../src/services/imageStorageService');
 
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 const users = require('../../src/repositories/userRepository');
 const imageStorage = require('../../src/services/imageStorageService');
 const { apiClient, USER_ID } = require('../helpers/fixtures');
