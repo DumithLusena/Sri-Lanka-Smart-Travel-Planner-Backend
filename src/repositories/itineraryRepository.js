@@ -176,15 +176,6 @@ async function findRaw(id, conn) {
   return rows[0] || null;
 }
 
-async function findActiveByTrip(tripId, conn) {
-  const rows = await query(
-    "SELECT * FROM itineraries WHERE trip_id = ? AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1",
-    [tripId],
-    conn,
-  );
-  return rows[0] || null;
-}
-
 async function insert(conn, tripId, it) {
   await query(
     `INSERT INTO itineraries (id, trip_id, title, summary, source, ai_model, disclaimer, generation_params)
