@@ -1,3 +1,6 @@
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
 CREATE TABLE `destination_categories` (
   `id` smallint unsigned NOT NULL AUTO_INCREMENT,
   `name` varchar(60) COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -236,4 +239,4 @@ INSERT INTO `destinations` (`id`, `category_id`, `name`, `slug`, `province`, `di
 INSERT INTO `destinations` (`id`, `category_id`, `name`, `slug`, `province`, `district`, `short_description`, `description`, `highlights`, `best_time_to_visit`, `recommended_duration_days`, `avg_daily_cost_lkr`, `latitude`, `longitude`, `image_url`, `image_attribution`, `wiki_title`, `rating`, `is_featured`, `popularity_score`, `travel_tips`, `created_at`, `updated_at`) VALUES (23,2,'Pasikudah','pasikudah','Eastern','Batticaloa','Shallow, calm lagoon-like bay ideal for families and swimming.','Pasikudah has one of the longest stretches of shallow reef-protected coastline in Asia, letting swimmers wade far from the shore in calm, clear water. It is quieter than the south coast and has several resorts.','[\"Shallow calm bay\", \"Snorkelling\", \"Kalkudah Beach\", \"Family-friendly swimming\"]','April to September (east coast dry season)',2,22000.00,7.929000,81.561000,NULL,NULL,'Pasikudah',4.4,0,66,'The calm water is excellent for children; still supervise swimmers and use reef-safe sunscreen.','2026-11-27 15:13:36.816','2026-11-27 15:13:36.816');
 INSERT INTO `destinations` (`id`, `category_id`, `name`, `slug`, `province`, `district`, `short_description`, `description`, `highlights`, `best_time_to_visit`, `recommended_duration_days`, `avg_daily_cost_lkr`, `latitude`, `longitude`, `image_url`, `image_attribution`, `wiki_title`, `rating`, `is_featured`, `popularity_score`, `travel_tips`, `created_at`, `updated_at`) VALUES (24,5,'Knuckles Mountain Range','knuckles-mountain-range','Central','Matale','Rugged, misty peaks with remote villages and trekking trails.','The Knuckles Mountain Range is part of the Central Highlands UNESCO World Heritage Site. Multi-day treks pass cloud forests, waterfalls, terraced paddy fields and traditional villages such as Meemure.','[\"Multi-day trekking\", \"Meemure village\", \"Cloud forest\", \"Waterfalls\"]','January to April',2,17000.00,7.450000,80.800000,NULL,NULL,'Knuckles Mountain Range',4.6,0,64,'Trekking with a registered local guide is strongly recommended; weather changes quickly.','2026-11-27 15:13:36.816','2026-11-27 15:13:36.816');
 
-
+SET FOREIGN_KEY_CHECKS = 1;
