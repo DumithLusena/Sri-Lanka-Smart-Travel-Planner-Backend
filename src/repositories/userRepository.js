@@ -1,6 +1,6 @@
 "use strict";
 
-const { query, withTransaction } = require("../config/database");
+const { query } = require("../config/database");
 const { toIso } = require("../utils/dates");
 
 const PUBLIC_COLUMNS = `id, full_name, email, phone, country, bio, avatar_url,
@@ -52,10 +52,10 @@ async function emailExists(email) {
   return rows.length > 0;
 }
 
-async function create({ fullName, email, passwordHash }) {
+async function create({ fullName, email, phone, passwordHash }) {
   const result = await query(
-    "INSERT INTO users (full_name, email, password_hash) VALUES (?, ?, ?)",
-    [fullName, email, passwordHash],
+    "INSERT INTO users (full_name, email, phone, password_hash) VALUES (?, ?, ?, ?)",
+    [fullName, email, phone, passwordHash],
   );
   return findById(result.insertId);
 }
@@ -85,11 +85,12 @@ async function update(id, fields) {
   return findById(id);
 }
 
-async function updatePassword(id, passwordHash) {
-  await query("UPDATE users SET password_hash = ? WHERE id = ?", [
-    passwordHash,
-    id,
-  ]);
+async function updatePassword(id, passwordHash, conn) {
+  await query(
+    "UPDATE users SET password_hash = ? WHERE id = ?",
+    [passwordHash, id],
+    conn,
+  );
 }
 
 async function remove(id) {

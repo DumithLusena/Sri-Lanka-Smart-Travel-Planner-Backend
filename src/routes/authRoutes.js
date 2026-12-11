@@ -27,6 +27,27 @@ router.post(
   auth.login,
 );
 
+router.post(
+  '/forgot-password',
+  authLimiter,
+  validate({ body: authV.forgotPassword }),
+  auth.forgotPassword,
+);
+
+router.post(
+  '/verify-reset-code',
+  authLimiter,
+  validate({ body: authV.verifyResetCode }),
+  auth.verifyResetCode,
+);
+
+router.post(
+  '/reset-password',
+  authLimiter,
+  validate({ body: authV.resetPassword }),
+  auth.resetPassword,
+);
+
 router.get('/me', requireAuth, auth.me);
 
 module.exports = router;

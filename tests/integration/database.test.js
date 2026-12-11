@@ -25,7 +25,7 @@ let bob;
 const newEmail = () => `dbtest-${randomUUID()}@example.com`;
 
 async function register(email = newEmail()) {
-  const res = await anonymous.post('/api/register').send({ fullName: 'Database Test', email, password: PASSWORD });
+  const res = await anonymous.post('/api/register').send({ fullName: 'Database Test', email, phone: '0771234567', password: PASSWORD });
   if (res.status === 201) createdUserIds.push(res.body.data.user.id);
   return res;
 }
@@ -99,6 +99,46 @@ describeDatabase('accounts', () => {
     await user.api.put('/users/me/password').send({ currentPassword: PASSWORD, newPassword: 'Brandnew456' });
     expect(await login(PASSWORD)).toBe(401);
     expect(await login('Brandnew456')).toBe(200);
+  });
+
+  test('resets a forgotten password with a code that works once', async () => {
+    const user = await newUser();
+    const log = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const forgot = () => anonymous.post('/api/forgot-password').send({ email: user.email });
+    expect((await forgot()).status).toBe(200);
+    expect((await forgot()).status).toBe(429);
+    expect(log).toHaveBeenCalledTimes(1);
+    const code = log.mock.calls[0][0].match(/(\d{6})$/)[1];
+    log.mockRestore();
+
+    const verified = await anonymous.post('/api/verify-reset-code').send({ email: user.email, code });
+    const { resetToken } = verified.body.data;
+    const reset = async () => (await anonymous.post('/api/reset-password')
+      .send({ resetToken, newPassword: 'Brandnew456' })).status;
+    expect(await reset()).toBe(200);
+    expect(await reset()).toBe(400);
+    const login = await anonymous.post('/api/login').send({ email: user.email, password: 'Brandnew456' });
+    expect(login.status).toBe(200);
+  });
+
+  test('a reset code stops working after five wrong guesses or three minutes', async () => {
+    const user = await newUser();
+    const log = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    await anonymous.post('/api/forgot-password').send({ email: user.email });
+    const code = log.mock.calls[0][0].match(/(\d{6})$/)[1];
+    log.mockRestore();
+    const wrong = code === '000000' ? '000001' : '000000';
+    const verify = async (value) => (await anonymous.post('/api/verify-reset-code')
+      .send({ email: user.email, code: value })).status;
+
+    for (let i = 0; i < 5; i += 1) expect(await verify(wrong)).toBe(400);
+    expect(await verify(code)).toBe(400);
+
+    await db.query(
+      'UPDATE password_resets SET attempts = 0, created_at = created_at - INTERVAL 4 MINUTE WHERE user_id = ?',
+      [user.id],
+    );
+    expect(await verify(code)).toBe(400);
   });
 
   test('deleting an account deletes all its data', async () => {

@@ -13,13 +13,13 @@ function session(user) {
   return { token: signToken(user), tokenType: 'Bearer', expiresIn: config.auth.jwtExpiresIn, user };
 }
 
-async function register({ fullName, email, password }, avatarFile) {
+async function register({ fullName, email, phone, password }, avatarFile) {
   if (await userRepo.emailExists(email)) {
     throw new ApiError(409, 'EMAIL_TAKEN', 'An account with this email already exists');
   }
   const passwordHash = await bcrypt.hash(password, config.auth.saltRounds);
   try {
-    const user = await userRepo.create({ fullName, email, passwordHash });
+    const user = await userRepo.create({ fullName, email, phone, passwordHash });
     if (!avatarFile) return session(user);
 
     let uploadedAvatar = false;

@@ -14,9 +14,9 @@ const app = createApp();
 const SECRET = config.auth.jwtSecret;
 const PASSWORD = 'Travel123';
 const PASSWORD_HASH = bcrypt.hashSync(PASSWORD, 4);
-const user = { id: 1, fullName: 'Test User', email: 'test@example.com', avatarUrl: null };
+const user = { id: 1, fullName: 'Test User', email: 'test@example.com', phone: '+94 77 123 4567', avatarUrl: null };
 const credentials = { id: 1, email: user.email, password_hash: PASSWORD_HASH };
-const validBody = { fullName: user.fullName, email: user.email, password: PASSWORD };
+const validBody = { fullName: user.fullName, email: user.email, phone: user.phone, password: PASSWORD };
 
 const register = (body) => request(app).post('/api/register').send(body);
 const login = (body) => request(app).post('/api/login').send(body);
@@ -52,6 +52,11 @@ describe('POST /api/register', () => {
     expect(res.text).not.toContain(saved.passwordHash);
   });
 
+  test('saves the mobile number', async () => {
+    await register(validBody);
+    expect(users.create).toHaveBeenCalledWith(expect.objectContaining({ phone: user.phone }));
+  });
+
   test('normalizes the email', async () => {
     await register({ ...validBody, email: '  TEST@Example.com ' });
     expect(users.create).toHaveBeenCalledWith(expect.objectContaining({ email: 'test@example.com' }));
@@ -80,6 +85,9 @@ describe('POST /api/register', () => {
     ['short password', { password: 'abc1234' }, 'password'],
     ['password without a number', { password: 'abcdefgh' }, 'password'],
     ['password without a letter', { password: '12345678' }, 'password'],
+    ['missing phone', { phone: undefined }, 'phone'],
+    ['blank phone', { phone: '   ' }, 'phone'],
+    ['invalid phone', { phone: '-------' }, 'phone'],
     ['short name', { fullName: 'A' }, 'fullName'],
   ])('rejects %s', async (_name, overrides, field) => {
     const res = await register({ ...validBody, ...overrides });

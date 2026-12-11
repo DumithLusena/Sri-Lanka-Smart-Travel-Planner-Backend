@@ -16,9 +16,16 @@ const password = z
   .regex(/[A-Za-z]/, 'Password must contain at least one letter')
   .regex(/\d/, 'Password must contain at least one number');
 
+const PHONE_PATTERN = /^(?=(?:\D*\d){7})\+?[0-9 ()-]{7,20}$/;
+
 const register = z.object({
   fullName: trimmed(2, 100, 'Full name'),
   email,
+  phone: z
+    .string({ message: 'Mobile number is required' })
+    .trim()
+    .min(1, 'Mobile number is required')
+    .regex(PHONE_PATTERN, 'Enter a valid mobile number'),
   password,
 });
 
@@ -33,7 +40,7 @@ const updateProfile = z
     phone: z
       .string()
       .trim()
-      .regex(/^\+?[0-9 ()-]{7,20}$/, 'Enter a valid phone number')
+      .regex(PHONE_PATTERN, 'Enter a valid phone number')
       .nullable()
       .optional()
       .or(z.literal('').transform(() => null)),
@@ -49,4 +56,26 @@ const changePassword = z.object({
   newPassword: password,
 });
 
-module.exports = { register, login, updateProfile, changePassword, password, email };
+const forgotPassword = z.object({ email });
+
+const verifyResetCode = z.object({
+  email,
+  code: z.string({ message: 'Code is required' }).trim().regex(/^\d{6}$/, 'Enter the 6-digit code'),
+});
+
+const resetPassword = z.object({
+  resetToken: z.string({ message: 'Reset token is required' }).min(1, 'Reset token is required').max(1000),
+  newPassword: password,
+});
+
+module.exports = {
+  register,
+  login,
+  updateProfile,
+  changePassword,
+  forgotPassword,
+  verifyResetCode,
+  resetPassword,
+  password,
+  email,
+};

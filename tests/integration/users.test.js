@@ -102,6 +102,7 @@ test('registering with a photo removes the new account when the upload fails', a
   const res = await api.anonymous
     .post('/api/register')
     .field('fullName', 'Test User')
+    .field('phone', '0771234567')
     .field('email', 'a@example.com')
     .field('password', OLD_PASSWORD)
     .attach('avatar', PNG, 'me.png');

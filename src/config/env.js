@@ -35,6 +35,12 @@ const schema = z.object({
   CLOUDINARY_API_KEY: z.string().optional().default(''),
   CLOUDINARY_API_SECRET: z.string().optional().default(''),
   CLOUDINARY_AVATAR_FOLDER: z.string().default('sl-travel/avatars'),
+  SMTP_HOST: z.string().default('smtp.gmail.com'),
+  SMTP_PORT: z.coerce.number().int().positive().default(465),
+  SMTP_USER: z.string().optional().default(''),
+  SMTP_PASSWORD: z.string().optional().default(''),
+  MAIL_FROM: z.string().optional().default(''),
+
   AVATAR_MAX_MB: z.coerce.number().positive().max(20).default(5),
 });
 
@@ -76,6 +82,14 @@ module.exports = Object.freeze({
     apiBase: env.GEMINI_API_BASE,
     timeoutMs: env.AI_TIMEOUT_MS,
     rateLimitPer15Min: env.AI_RATE_LIMIT_PER_15_MIN,
+  },
+  mail: {
+    host: env.SMTP_HOST,
+    port: env.SMTP_PORT,
+    user: env.SMTP_USER.trim(),
+    password: env.SMTP_PASSWORD.trim(),
+    from: env.MAIL_FROM.trim() || env.SMTP_USER.trim(),
+    isConfigured: Boolean(env.SMTP_USER.trim() && env.SMTP_PASSWORD.trim()),
   },
   cloudinary: {
       cloudName: env.CLOUDINARY_CLOUD_NAME.trim(),
